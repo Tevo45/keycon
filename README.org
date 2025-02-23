@@ -1,0 +1,44 @@
+#+OPTIONS: html-postamble:nil html-preamble:nil html-style:nil html5-fancy:t num:nil
+#+HTML_DOCTYPE: html5
+#+TITLE: Keycon
+
+* Summary
+A simple-minded Sun to USB keyboard adapter driven by an RP2040. It makes no effort to support anything other than my specific keyboard (a Sun Type 5c with US layout), but I see no reason why it wouldn't work with others (patches welcome!).
+
+* Wiring
+The Sun keyboard pinout, taken from [[https://archive.org/details/bitsavers_sunsparcSPationVer11999_166667/][the SPARC keyboard specification]], looks roughly like this:
+
+[[./sun-pinout.png]]
+
+You'll want to wire pins 1, 2 and 7 to any ground pin, pins 3 and 8 to VBUS and leave pin 4 disconnected. Pin 6 should go to GPIO 17, but not directly, as it outputs 5V signals, while the RP2040 is intended to receive up to 3.3V on it's GPIO pins[fn:1]. Instead, connect the pin through a resistor, with another resistor twice the resistance wired to ground afterwards, as shown below (the specific resistances don't matter too much, as long as the ratio is maintained).
+
+[[./wiring.png]]
+
+Pin 5 is currently unwired, as there is no code to drive the keyboard LEDs. Some pins might not be strictly needed, I haven't played around with that too much yet.
+
+[fn:1] There [[https://hackaday.com/2023/04/05/rp2040-and-5v-logic-best-friends-this-fx9000p-confirms/][are reports]] of the RP2040 dealing with 5V in just fine, proceed at your own risk.
+
+* Installation
+Requirements are as usual for Pico SDK projects:
+- =cmake= et al.
+- GCC targetting =arm-eabi-none=, or equivalent
+- A [[https://github.com/raspberrypi/pico-sdk][pico-sdk]] checkout pointed to by =PICO_SDK_PATH=, with TinyUSB support (remember to checkout submodules!)
+
+To compile, use something like:
+#+begin_src sh
+  mkdir build && cd build
+  cmake ..
+  make -j5
+#+end_src
+
+Then boot your Pico on bootloader mode, mount the exposed block device and copy the newly-built =keycon.uf2= to your board.
+
+* Future work
+- [ ] Toggle keyboard status LEDs accordingly
+- [ ] Find a use for the Sun-only keys
+  - I'd especially like to have compose as my actual X11 compose key
+- [ ] ADB out
+- [ ] Sun out, with Sun mouse from USB
+
+* License
+Keycon is licensed under MIT, see LICENSE on the root of this repository for more details.
