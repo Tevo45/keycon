@@ -49,7 +49,7 @@ const tusb_desc_device_t device_descriptor = {
 };
 
 enum report_id {
-	REPORT_ID_KEYBOARD,
+	REPORT_ID_KEYBOARD = 1,
 	/* REPORT_ID_MOUSE */ /* maybe one day */
 };
 
