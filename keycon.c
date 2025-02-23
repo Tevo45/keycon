@@ -1,4 +1,3 @@
-#include "class/hid/hid.h"
 #include <hardware/gpio.h>
 #include <pico/time.h>
 #include <stdio.h>
@@ -146,7 +145,6 @@ hid_kbd_ensure_idle(void) {
 
 void
 hid_kbd_make(uint8_t key) {
-	/* pressed_keys[0] = key; */
 	uint8_t *slot = NULL;
 	for (size_t c = 0; c < elements(pressed_keys); c++) {
 		if (pressed_keys[c] == key) return;
@@ -157,7 +155,6 @@ hid_kbd_make(uint8_t key) {
 
 void
 hid_kbd_break(uint8_t key) {
-	/* pressed_keys[0] = 0; */
 	for (size_t c = 0; c < elements(pressed_keys); c++)
 		if (pressed_keys[c] == key)
 			pressed_keys[c] = 0;
@@ -453,11 +450,11 @@ main() {
 	gpio_set_function(17, UART_FUNCSEL_NUM(uart0, 17));
 	gpio_set_outover(16, GPIO_OVERRIDE_INVERT);
 	gpio_set_inover(17, GPIO_OVERRIDE_INVERT);
+	
+	uart_init(uart0, 1200);
 
 	gpio_init(PICO_DEFAULT_LED_PIN);
 	gpio_set_dir(PICO_DEFAULT_LED_PIN, GPIO_OUT);
-	
-	uart_init(uart0, 1200);
 	
 	for (;;) {
 		sunkbd_task(uart0);
